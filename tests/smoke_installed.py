@@ -3,6 +3,7 @@ import io
 import os
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from importlib import metadata
 from pathlib import Path
@@ -21,7 +22,7 @@ def main() -> None:
     module_path = Path(csv_pivot.__file__).resolve()
     assert source_root not in module_path.parents, module_path
 
-    executable = Path(sys.executable).parent / (
+    executable = Path(sysconfig.get_path("scripts")) / (
         "csv-pivot.exe" if os.name == "nt" else "csv-pivot"
     )
     assert executable.is_file(), executable
