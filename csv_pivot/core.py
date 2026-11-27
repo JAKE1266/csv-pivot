@@ -181,13 +181,18 @@ def top(table: Table, n: int, by: str | None = None,
 
 
 # ---------- 渲染 ----------
+def _markdown_cell(value) -> str:
+    text = str(value).replace("\\", "\\\\").replace("|", "\\|")
+    return text.replace("\r\n", "<br>").replace("\r", "<br>").replace("\n", "<br>")
+
+
 def to_markdown(table: Table) -> str:
     if not table.columns or not table.rows:
         return ""
-    lines = ["| " + " | ".join(str(c) for c in table.columns) + " |",
+    lines = ["| " + " | ".join(_markdown_cell(c) for c in table.columns) + " |",
              "|" + "|".join(" --- " for _ in table.columns) + "|"]
     for row in table.rows:
-        lines.append("| " + " | ".join(str(v) for v in row) + " |")
+        lines.append("| " + " | ".join(_markdown_cell(v) for v in row) + " |")
     return "\n".join(lines) + "\n"
 
 

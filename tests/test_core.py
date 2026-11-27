@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from csv_pivot import (
-    Agg, PivotError, pivot, read_rows, sort_table, to_csv_text,
+    Agg, PivotError, Table, pivot, read_rows, sort_table, to_csv_text,
     to_markdown, to_text, top,
 )
 
@@ -174,6 +174,33 @@ class TestRender(unittest.TestCase):
         lines = out.splitlines()
         self.assertEqual(lines[0], "| region | total |")
         self.assertIn("---", lines[1])
+
+    def test_markdown_escapes_headers_and_cells(self):
+        table = Table(["group|name", "value|total"], [["A|B", "C\\|D"]])
+        self.assertEqual(
+            to_markdown(table),
+            "| group\\|name | value\\|total |\n"
+            "| --- | --- |\n"
+            "| A\\|B | C\\\\\\|D |\n",
+        )
+
+    def test_markdown_converts_all_newlines_to_breaks(self):
+        table = Table(["key", "value"], [
+            ["line1\nline2", "both\r\nlines"],
+            ["carriage\rreturn", "trailing"],
+        ])
+        out = to_markdown(table)
+        self.assertIn("| line1<br>line2 | both<br>lines |", out)
+        self.assertIn("| carriage<br>return | trailing |", out)
+        self.assertNotIn("\r", out)
+        self.assertEqual(len(out.splitlines()), 4)
+
+    def test_markdown_does_not_change_other_formats(self):
+        table = Table(["group|name", "value|total"], [["A|B", "line1\nline2"]])
+        self.assertIn("group|name,value|total", to_csv_text(table))
+        self.assertIn('A|B,"line1\nline2"', to_csv_text(table))
+        self.assertIn("| A|B", to_text(table))
+        self.assertNotIn("\\|", to_text(table))
 
     def test_csv(self):
         out = to_csv_text(self.table())

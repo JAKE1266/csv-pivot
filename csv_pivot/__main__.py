@@ -24,6 +24,14 @@ from .core import (
 )
 
 
+def _configure_standard_streams() -> None:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            errors = "strict" if stream is sys.stdin else "replace"
+            reconfigure(encoding="utf-8", errors=errors)
+
+
 def _read_source(path: str):
     if path == "-":
         import csv
@@ -33,6 +41,7 @@ def _read_source(path: str):
 
 
 def main(argv=None) -> int:
+    _configure_standard_streams()
     ap = argparse.ArgumentParser(
         prog="csv-pivot",
         description="零依赖 CSV 分组透视：group by → 聚合 → 排序 → 渲染",
@@ -72,6 +81,9 @@ def main(argv=None) -> int:
             table = top(table, args.top)
     except PivotError as e:
         print(f"错误：{e}", file=sys.stderr)
+        return 1
+    except UnicodeError as e:
+        print(f"错误：输入不是有效的 UTF-8：{e}", file=sys.stderr)
         return 1
     except OSError as e:
         print(f"错误：{e}", file=sys.stderr)

@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-45%20passing-success)
+![Tests](https://img.shields.io/badge/tests-52%20passing-success)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
@@ -18,7 +18,7 @@
 ## 安装
 
 ```bash
-pip install .
+pip install csv-pivot
 ```
 
 ## 真实运行示例
@@ -108,7 +108,7 @@ print(to_markdown(t))
 | `--where 列:值` | 精确过滤，可重复（多列同时约束） |
 | `-s, --sort 列` | 按输出列排序（默认数值升序） |
 | `--desc` | 降序（配合 `--sort`） |
-| `--top N` | 取前 N 行 |
+| `--top N` | 取前 N 行（无 `--sort` 时按最后一列降序） |
 | `-f, --format {text,md,csv}` | 输出格式，默认 `text` |
 
 ## 设计取舍
@@ -117,20 +117,27 @@ print(to_markdown(t))
 - **缺值不算 0**：`sum/avg/min/max` 遇到全空值返回空串而非 0，避免把"无数据"误当"零"
 - **结果保持顺序**：分组结果按首次出现顺序排列，排序是显式动作，不悄悄改序
 - **CJK 宽度对齐**：纯文本渲染按东亚字符宽度计算列宽，中文表格不歪斜
+- **Markdown 安全**：表头与单元格中的反斜杠、竖线会转义，换行统一转为 `<br>`，CSV 与纯文本保持原数据
+- **UTF-8 管道**：stdin/stdout/stderr 显式使用 UTF-8，Windows 默认编码下也能处理中文；非法输入明确报错，不静默替换
 - **零依赖**：`pip install csv-pivot` 不拉任何包
 
 ## 运行测试
 
 ```bash
 python -m unittest discover -s tests
-# Ran 45 tests ... OK
+# Ran 52 tests ... OK
 ```
 
-## 📁 项目结构
+CI 会构建 wheel/sdist，并在 Ubuntu、Windows、macOS 的 Python 3.8/3.9/3.11/3.13 上从仓库外安装真实 wheel，运行安装冒烟与全部测试。
+
+## 项目结构
 
 ```
 csv-pivot/
+├── .github/workflows/ci.yml
+├── CHANGELOG.md
 ├── LICENSE
+├── MANIFEST.in
 ├── csv_pivot/
 │   ├── __init__.py
 │   ├── __main__.py
@@ -139,6 +146,7 @@ csv-pivot/
 ├── samples/
 │   └── sales.csv
 ├── tests/
+│   ├── smoke_installed.py
 │   ├── test_cli.py
 │   └── test_core.py
 └── README.md

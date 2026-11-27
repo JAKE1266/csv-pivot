@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "csv-pivot"
-version = "0.1.0"
+version = "0.1.1"
 description = "零依赖 CSV 分组透视：多列 group by、8 种聚合、排序取 Top、CJK 文本表格"
 readme = "README.md"
 requires-python = ">=3.8"
