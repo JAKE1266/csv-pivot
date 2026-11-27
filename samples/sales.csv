@@ -1,0 +1,9 @@
+region,product,amount,status,order
+华东,键盘,120,done,A001
+华东,鼠标,80,done,A002
+华北,键盘,200,pending,A003
+华北,显示器,1500,done,A004
+华南,鼠标,60,done,A005
+华南,键盘,90,done,A006
+华东,显示器,2200,done,A007
+华北,鼠标,75,pending,A008
